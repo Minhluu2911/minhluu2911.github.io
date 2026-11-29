@@ -1,0 +1,64 @@
+# Builds the site and publishes it to GitHub Pages whenever `master` changes.
+# For this to take effect, the repository's Pages setting must use
+# "GitHub Actions" as its source (Settings → Pages → Build and deployment).
+name: Deploy site to GitHub Pages
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      # The portrait on the home page is shown in 3D, which needs a depth map of the photo. The first
+      # photo's depth map is in the repository. For a photo changed on the site it is made here, once,
+      # and then kept in the cache for later builds.
+      - id: portrait
+        run: node scripts/make-portrait-cloud.mjs --status >> "$GITHUB_OUTPUT"
+      - id: depth
+        if: steps.portrait.outputs.missing == 'true'
+        uses: actions/cache@v6
+        with:
+          path: public/images/portrait/${{ steps.portrait.outputs.id }}-depth.png
+          key: portrait-depth-${{ steps.portrait.outputs.id }}
+      - if: steps.portrait.outputs.missing == 'true' && steps.depth.outputs.cache-hit != 'true'
+        # If this step fails, the site is still published; the portrait is then a plain photo.
+        continue-on-error: true
+        run: |
+          npm install --no-save @huggingface/transformers
+          node scripts/make-portrait-cloud.mjs
+
+      - run: npm run build
+      # The Travel page's owner tools read this file to tell when a change they saved is live.
+      - run: echo "$GITHUB_SHA" > out/version.txt
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

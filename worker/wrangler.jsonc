@@ -1,0 +1,16 @@
+// Settings of the sign-in Worker. See README.md in this folder for the one-time setup.
+{
+  "name": "site-sign-in",
+  "main": "src/index.js",
+  "compatibility_date": "2026-01-01",
+  "vars": {
+    // The GitHub user who may sign in.
+    "OWNER": "Minhluu2911",
+    // The site's address. Requests from any other site are refused.
+    "ALLOWED_ORIGINS": "https://minhluu2911.github.io",
+    // The GitHub App's client ID (public). Paste it here after creating the app.
+    "GITHUB_CLIENT_ID": ""
+  }
+  // The client secret is NOT written here. It is stored with:
+  //   npx wrangler secret put GITHUB_CLIENT_SECRET
+}

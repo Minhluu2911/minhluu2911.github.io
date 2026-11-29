@@ -1,0 +1,468 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* ==========================================================================
+   The idea of the design: a gallery wall.
+   The page is black, white and grey; the only colour comes from the work and
+   the photographs. One type family (Archivo), set narrow and heavy for
+   headings and at normal width for reading.
+   ========================================================================== */
+
+/* ==========================================================================
+   1. Design tokens.
+   The theme follows the visitor's system setting until they press the button
+   in the top bar. A small script in layout.tsx writes the theme in use to
+   <html data-theme="light|dark"> before the page is drawn.
+   ========================================================================== */
+
+/* Tailwind's `dark:` prefix follows the same switch. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  color-scheme: light;
+  --page: #ffffff;        /* the wall */
+  --ink: #0e0e0e;         /* text */
+  --ink-2: #595959;       /* secondary text */
+  --ink-3: #8c8c8c;       /* dates, captions */
+  --rule: #e2e2e2;        /* hairlines */
+  --wall: #f4f4f4;        /* placeholder behind a photo while it loads */
+  --alert: #b00020;       /* error messages */
+  --text-face: var(--font-archivo), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display-face: var(--font-archivo), "Arial Narrow", Arial, sans-serif;
+  --frame: 1120px;
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0c0c0c;
+  --ink: #f2f2f2;
+  --ink-2: #a6a6a6;
+  --ink-3: #757575;
+  --rule: #272727;
+  --wall: #161616;
+  --alert: #ff8a8a;
+}
+
+/* The same dark values for the moment before the script has run, and for browsers without JavaScript. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --page: #0c0c0c;
+    --ink: #f2f2f2;
+    --ink-2: #a6a6a6;
+    --ink-3: #757575;
+    --rule: #272727;
+    --wall: #161616;
+    --alert: #ff8a8a;
+  }
+}
+
+/* ==========================================================================
+   2. shadcn/ui and Tailwind theme
+   shadcn components read these names. They point at the palette above, so any
+   component added with `npx shadcn add …` matches the site in light and dark.
+   ========================================================================== */
+
+:root {
+  --background: var(--page);
+  --foreground: var(--ink);
+  --card: var(--page);
+  --card-foreground: var(--ink);
+  --popover: var(--page);
+  --popover-foreground: var(--ink);
+  --primary: var(--ink);
+  --primary-foreground: var(--page);
+  --secondary: var(--wall);
+  --secondary-foreground: var(--ink);
+  --muted: var(--wall);
+  --muted-foreground: var(--ink-2);
+  --accent: var(--wall);
+  --accent-foreground: var(--ink);
+  --destructive: #d70015;
+  --border: var(--rule);
+  --input: var(--rule);
+  --ring: var(--ink);
+  --radius: 0.5rem;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  /* the site's own colours as utilities: bg-page, text-ink-2, border-rule, bg-wall … */
+  --color-page: var(--page);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-rule: var(--rule);
+  --color-wall: var(--wall);
+  --font-sans: var(--text-face);
+  --font-heading: var(--display-face);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+}
+
+/* ==========================================================================
+   3. Site styles
+   Plain CSS outside Tailwind's layers, so these rules always win over
+   Tailwind's reset.
+   ========================================================================== */
+
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 24px; -webkit-tap-highlight-color: transparent; }
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--text-face);
+  font-size: 16.5px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+strong { font-weight: 650; }
+
+/* links: plain ink with a thin underline, the way captions on a gallery wall are set */
+a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: var(--ink-3); }
+a, button { touch-action: manipulation; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 3px; }
+
+.frame { max-width: var(--frame); margin: 0 auto; padding-left: max(24px, env(safe-area-inset-left)); padding-right: max(24px, env(safe-area-inset-right)); }
+
+.skip-link { position: absolute; left: -999px; top: 0; z-index: 200; background: var(--page); padding: 8px 14px; }
+.skip-link:focus { left: 12px; top: 12px; }
+
+/* ---------- top ---------- */
+.top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-top: 22px; padding-bottom: 22px; }
+.top a { text-decoration: none; }
+.top .name { font-family: var(--display-face); font-stretch: 75%; font-weight: 700; font-size: 21px; white-space: nowrap; }
+.top .side { display: flex; align-items: center; gap: 16px; }
+.top nav { display: flex; gap: 26px; font-size: 14.5px; color: var(--ink-2); }
+/* the light/dark button: it shows the mode it switches to */
+.theme-toggle { all: unset; display: grid; place-items: center; width: 44px; height: 44px; margin: -12px -13px -12px -8px; border-radius: 50%; color: var(--ink-2); cursor: pointer; }
+.theme-toggle:focus-visible { outline: 2px solid var(--ink); outline-offset: -6px; }
+.theme-toggle svg { width: 18px; height: 18px; }
+.theme-toggle .sun { display: none; }
+:root[data-theme="dark"] .theme-toggle .sun { display: block; }
+:root[data-theme="dark"] .theme-toggle .moon { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .theme-toggle .sun { display: block; }
+  :root:not([data-theme]) .theme-toggle .moon { display: none; }
+}
+/* Small links get a touch area of about 44px. The negative margin cancels the padding, so nothing moves. */
+.top nav a, .contact a, .links a, .after a, .bottom nav a { padding: 11px 9px; margin: -11px -9px; }
+.top nav a[aria-current="page"] { color: var(--ink); text-decoration: underline; text-decoration-color: currentColor; text-underline-offset: 6px; }
+
+/* ---------- big headings ---------- */
+.intro h1, .head h1 { font-family: var(--display-face); font-stretch: 62%; font-weight: 750; line-height: .88; letter-spacing: -.005em; }
+.intro h1 { font-size: clamp(64px, 11.5vw, 148px); margin-bottom: 26px; }
+.head { padding-top: 36px; }
+.head h1 { font-size: clamp(56px, 9.5vw, 120px); margin-bottom: 20px; }
+.role { font-size: clamp(18px, 2vw, 21px); line-height: 1.3; color: var(--ink-2); max-width: 34ch; }
+
+/* ---------- home: intro ---------- */
+.intro { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 56px; align-items: center; padding-top: 36px; padding-bottom: 40px; }
+.intro .role { margin-bottom: 22px; }
+.bio p { max-width: 56ch; }
+.bio p + p { margin-top: 10px; }
+.contact { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 26px; font-weight: 550; }
+
+figure { margin: 0; }
+figcaption { margin-top: 10px; font-size: 13px; color: var(--ink-3); text-align: center; }
+/* the 3D portrait: a still photo first, replaced by the point cloud once it is ready */
+.cloud { position: relative; aspect-ratio: 2 / 3; width: 100%; max-width: 430px; margin: 0 auto; touch-action: pan-y; }
+.cloud img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .5s ease-out; }
+.cloud canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cloud[data-ready="true"] img { opacity: 0; }
+
+/* ---------- sections ---------- */
+.part { padding-top: 72px; }
+.part h2 { font-family: var(--display-face); font-stretch: 62%; font-weight: 750; font-size: clamp(40px, 6vw, 68px); line-height: .95; }
+.note { margin-top: 18px; font-size: 13px; color: var(--ink-3); }
+
+/* a button: used for filters and for the one action on the CV page */
+.chip { font: inherit; font-size: 14px; line-height: 1.2; padding: 7px 15px; border: 1px solid var(--rule); border-radius: 999px; background: transparent; color: var(--ink-2); cursor: pointer; }
+.chip[aria-pressed="true"], .chip.solid { background: var(--ink); border-color: var(--ink); color: var(--page); }
+.chip:focus-visible { border-radius: 999px; }
+.chip.solid { font-size: 15px; padding: 10px 20px; font-weight: 550; transition: transform .16s var(--ease-out); }
+.chip.solid:active { transform: scale(.97); }
+
+/* ---------- research ---------- */
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 26px; }
+.works { list-style: none; margin: 0; padding: 0; }
+.work { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 44px; align-items: center; padding: 34px 0; border-top: 1px solid var(--rule); }
+.work:last-child { border-bottom: 1px solid var(--rule); }
+.media { position: relative; display: block; aspect-ratio: 16 / 10; background: #fff; overflow: hidden; }
+.media img { width: 100%; height: 100%; object-fit: contain; }
+.media img.cover { object-fit: cover; }
+/* the animated version sits on top of the still and only appears while the row is hovered */
+.media .anim { position: absolute; inset: 0; display: none; }
+.venue { margin-bottom: 8px; font-size: 13.5px; font-weight: 650; }
+.venue span { font-weight: 400; color: var(--ink-3); }
+.work h3 { font-family: var(--display-face); font-stretch: 75%; font-weight: 650; font-size: clamp(22px, 2.6vw, 28px); line-height: 1.12; margin-bottom: 10px; }
+.work h3 a, .entries h3 a { text-decoration: none; }
+.authors { font-size: 14.5px; line-height: 1.45; color: var(--ink-2); }
+.authors a { text-decoration-color: transparent; }
+.authors .me { color: var(--ink); font-weight: 650; }
+.work .authors { margin-bottom: 8px; }
+.desc { font-size: 15px; color: var(--ink-2); margin-bottom: 12px; max-width: 60ch; }
+.links { display: flex; gap: 20px; font-size: 14.5px; font-weight: 550; }
+
+/* ---------- heading on the left, entries on the right ---------- */
+.split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 44px; align-items: start; }
+.entries { list-style: none; margin: 0; padding: 0; }
+.entries li { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 18px; padding: 13px 0; border-top: 1px solid var(--rule); }
+.entries li:last-child { border-bottom: 1px solid var(--rule); }
+.entries .when { color: var(--ink-3); font-size: 14px; line-height: 1.75; font-variant-numeric: tabular-nums; }
+.entries h3 { font: inherit; font-weight: 650; }
+.entries .what { color: var(--ink-2); }
+.after { margin-top: 14px; font-size: 14.5px; font-weight: 550; }
+.plain { padding: 13px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+
+/* ---------- travel: a collage ----------
+   Every photo keeps its own shape (--ar = width / height); photos in a row share one height
+   and each row is filled from edge to edge. --row is the height the rows aim for.
+   The rules below are the plain-CSS arrangement, used until the script has run (and without
+   JavaScript): it fills rows greedily and leaves the last one unfilled. The script
+   (src/lib/justify.ts) then chooses the row breaks that waste no space and sets each
+   photo's width with rules of its own. */
+.album-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 20px; }
+.album-head h2 { font-size: clamp(32px, 4.4vw, 48px); }
+.album-head span { color: var(--ink-3); font-size: 14px; }
+.gallery { --row: 240px; display: flex; flex-wrap: wrap; gap: 6px; }
+.gallery::after { content: ""; flex-grow: 1000000; }
+.gallery .cell { position: relative; flex: var(--ar, 1.5) 1 calc(var(--ar, 1.5) * var(--row)); aspect-ratio: var(--ar, 1.5); }
+.gallery .open { all: unset; display: block; width: 100%; height: 100%; overflow: hidden; background: var(--wall); cursor: zoom-in; }
+.gallery .open:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.gallery img { width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; user-select: none; }
+.empty { color: var(--ink-2); padding: 40px 0 120px; }
+
+.lightbox-backdrop { position: fixed; inset: 0; z-index: 300; background: rgba(0, 0, 0, .92); }
+.lightbox { position: fixed; inset: 0; z-index: 301; display: flex; align-items: center; justify-content: center; overscroll-behavior: contain; outline: none; color: #fff; animation: lightbox-in .22s var(--ease-out); }
+.lightbox img { max-width: 92vw; max-height: 84vh; -webkit-user-drag: none; user-select: none; }
+.lightbox button { position: absolute; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .14); color: #fff; font: 400 22px/1 var(--text-face); cursor: pointer; }
+.lightbox button:focus-visible { outline-color: #fff; border-radius: 50%; }
+.lightbox .close { top: max(18px, env(safe-area-inset-top)); right: max(18px, env(safe-area-inset-right)); }
+.lightbox .prev { left: max(18px, env(safe-area-inset-left)); top: calc(50% - 22px); }
+.lightbox .next { right: max(18px, env(safe-area-inset-right)); top: calc(50% - 22px); }
+.lightbox .count { position: absolute; bottom: max(20px, env(safe-area-inset-bottom)); left: 0; right: 0; text-align: center; color: rgba(255, 255, 255, .7); font-size: 13px; font-variant-numeric: tabular-nums; }
+@keyframes lightbox-in { from { opacity: 0; transform: scale(.97); } }
+
+/* ---------- travel: the owner's tools ----------
+   Visitors never see any of this. It appears on the Travel page once the owner has signed in
+   (see src/components/travel/). Same black-and-white language as the rest of the site. */
+.chip { white-space: nowrap; }
+.chip:disabled { opacity: .4; cursor: default; }
+.link { all: unset; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.link:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.error { color: var(--alert); }
+.hint { color: var(--ink-3); font-size: 13.5px; }
+.spin { display: inline-block; flex: none; width: 14px; height: 14px; border: 2px solid var(--rule); border-top-color: var(--ink); border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* buttons in the tools share one size */
+.admin-bar .chip, .album-tools .chip, .select-bar .chip, .sheet .chip, .signin .chip, .portrait-tools .chip { font-size: 14.5px; font-weight: 500; padding: 9px 17px; }
+
+.admin-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding: 14px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.admin-bar .status { display: flex; align-items: center; gap: 10px; flex: 1 1 280px; min-width: 0; font-size: 14.5px; color: var(--ink-2); }
+.admin-bar .status strong { color: var(--ink); }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.album-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: -6px 0 20px; }
+
+/* the tick box in the corner of each photo */
+.gallery .pick { all: unset; position: absolute; top: 0; left: 0; width: 44px; height: 44px; cursor: pointer; }
+.gallery .pick svg { position: absolute; top: 8px; left: 8px; width: 26px; height: 26px; fill: rgba(0, 0, 0, .28); stroke: #fff; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 2px rgba(0, 0, 0, .45)); }
+.gallery .pick[aria-checked="true"] svg { fill: #fff; }
+.gallery .pick[aria-checked="true"] path { fill: none; stroke: #000; stroke-width: 2.2; }
+.gallery .pick:focus-visible svg { outline: 2px solid #fff; outline-offset: 2px; border-radius: 50%; }
+.gallery .pick:disabled { opacity: .5; cursor: default; }
+.gallery .cell[data-picked] .open img { opacity: .5; }
+
+/* what to do with the ticked photos: a bar along the bottom edge */
+.select-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 250; background: var(--ink); color: var(--page); padding: 12px 0 max(12px, env(safe-area-inset-bottom)); font-size: 15px; font-weight: 550; animation: rise .22s var(--ease-out); }
+.select-bar .frame { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.select-bar .chip { color: var(--page); border-color: color-mix(in srgb, var(--page) 45%, transparent); }
+.select-bar .chip.solid { background: var(--page); border-color: var(--page); color: var(--ink); }
+.select-bar .chip:focus-visible { outline-color: var(--page); }
+@keyframes rise { from { transform: translateY(100%); } }
+/* while the bar is up, leave room under the page so the last lines are not hidden behind it */
+:root:has(.select-bar) .bottom { padding-bottom: 110px; }
+
+/* a panel over the page: centred on a computer, rising from the bottom edge on a phone */
+.sheet-backdrop { position: fixed; inset: 0; z-index: 300; background: rgba(0, 0, 0, .55); }
+.sheet { position: fixed; z-index: 301; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(560px, calc(100vw - 32px)); max-height: min(720px, calc(100dvh - 32px)); display: flex; background: var(--page); color: var(--ink); border: 1px solid var(--rule); box-shadow: 0 24px 70px rgba(0, 0, 0, .3); outline: none; }
+.sheet form { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; }
+.sheet-title { flex: none; padding: 22px 24px 4px; font-family: var(--display-face); font-stretch: 70%; font-weight: 700; font-size: 30px; line-height: 1.05; overflow-wrap: anywhere; }
+.sheet-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 14px 24px 20px; display: flex; flex-direction: column; gap: 14px; }
+.sheet-foot { flex: none; display: flex; justify-content: flex-end; gap: 8px; padding: 14px 24px; border-top: 1px solid var(--rule); }
+.progress { display: flex; align-items: center; gap: 10px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+.field { display: block; }
+.field span { display: block; margin-bottom: 6px; font-size: 13.5px; color: var(--ink-2); }
+/* 16px text: phones zoom the page in on anything smaller */
+.field input { box-sizing: border-box; width: 100%; font: inherit; font-size: 16px; padding: 11px 12px; border: 1px solid var(--ink-3); border-radius: 0; background: var(--page); color: var(--ink); }
+.field input:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+
+/* the photos picked for a post */
+.picks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
+.picks li { position: relative; aspect-ratio: 1; background: var(--wall); display: grid; place-items: center; }
+.picks img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.picks .bad { padding: 0 6px; font-size: 12.5px; text-align: center; color: var(--alert); }
+.picks .drop { all: unset; position: absolute; top: 0; right: 0; width: 40px; height: 40px; cursor: pointer; }
+.picks .drop::before { content: "\00d7"; position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; border-radius: 50%; background: rgba(0, 0, 0, .62); color: #fff; font-size: 18px; line-height: 25px; text-align: center; }
+.picks .drop:focus-visible::before { outline: 2px solid #fff; outline-offset: 1px; }
+.picks .more { all: unset; box-sizing: border-box; position: absolute; inset: 0; display: grid; place-items: center; padding: 6px; text-align: center; font-size: 14px; font-weight: 550; border: 1px dashed var(--ink-3); background: var(--page); cursor: pointer; }
+.picks .more:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.picks .more:disabled { opacity: .4; cursor: default; }
+
+/* the home page's portrait: the owner's button under it, and the frame for choosing the part of a new photo that shows */
+.portrait-tools { margin-top: 14px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; font-size: 14px; color: var(--ink-2); }
+.crop { position: relative; flex: none; align-self: center; width: min(100%, 300px); aspect-ratio: 2 / 3; overflow: hidden; background: var(--wall); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.crop:active { cursor: grabbing; }
+.crop:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.crop img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
+
+/* signing in */
+.signin { max-width: 540px; margin-bottom: 8px; padding: 24px; border: 1px solid var(--rule); display: flex; flex-direction: column; gap: 14px; }
+.signin h2 { font-family: var(--display-face); font-stretch: 70%; font-weight: 700; font-size: 30px; line-height: 1.05; }
+.signin p, .signin li { color: var(--ink-2); font-size: 15px; }
+.signin code { font-size: .92em; overflow-wrap: anywhere; }
+.signin .row { display: flex; flex-wrap: wrap; gap: 8px; }
+.signin .token { display: flex; flex-direction: column; gap: 14px; }
+.signin details .token { margin-top: 14px; }
+.signin summary { cursor: pointer; font-size: 14.5px; font-weight: 550; }
+.signin ol { margin: 10px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+
+/* ---------- bottom ---------- */
+.bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin-top: 96px; padding-top: 20px; padding-bottom: 36px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--ink-3); }
+.bottom nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.bottom a { text-decoration-color: transparent; }
+
+/* ---------- hover, only where a real pointer exists ---------- */
+@media (hover: hover) and (pointer: fine) {
+  a:hover { text-decoration-color: currentColor; }
+  .top a:hover, .theme-toggle:hover { color: var(--ink); }
+  .work h3 a:hover, .entries h3 a:hover { text-decoration: underline; text-decoration-color: currentColor; }
+  .authors a:hover { color: var(--ink); }
+  .bottom a:hover { color: var(--ink); }
+  .chip:hover { color: var(--ink); border-color: var(--ink-3); }
+  .chip[aria-pressed="true"]:hover, .chip.solid:hover { color: var(--page); border-color: var(--ink); }
+  .lightbox button:hover { background: rgba(255, 255, 255, .26); }
+  .chip:disabled:hover { color: var(--ink-2); border-color: var(--rule); }
+  .chip.solid:disabled:hover { color: var(--page); border-color: var(--ink); }
+  .select-bar .chip:hover { color: var(--page); border-color: var(--page); }
+  .select-bar .chip.solid:hover { color: var(--ink); }
+  .gallery .pick:hover svg { fill: rgba(0, 0, 0, .5); }
+  .gallery .pick[aria-checked="true"]:hover svg { fill: #fff; }
+  .picks .more:hover { border-color: var(--ink); }
+}
+
+/* fingers need more room than a mouse pointer */
+@media (pointer: coarse) {
+  .chip { padding-top: 10px; padding-bottom: 10px; }
+  .admin-bar .chip, .album-tools .chip, .select-bar .chip, .sheet .chip, .signin .chip, .portrait-tools .chip { padding: 12px 18px; }
+}
+
+/* play a paper's animation while its row is hovered or focused, unless motion is reduced */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .work:hover .media .anim, .work:focus-within .media .anim { display: block; }
+}
+
+/* ---------- small screens ---------- */
+@media (max-width: 860px) {
+  .intro { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-top: 12px; }
+  .intro figure { order: -1; }
+  .cloud { max-width: 300px; }
+  .part { padding-top: 56px; }
+  .work { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 26px 0; }
+  .split { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .entries li { grid-template-columns: 96px minmax(0, 1fr); gap: 12px; }
+  .top nav { gap: 18px; }
+  .gallery { --row: 150px; gap: 4px; }
+  .bottom { margin-top: 72px; }
+  .admin-bar .actions { width: 100%; }
+  .admin-bar .actions .chip { flex: 1; text-align: center; }
+}
+
+/* on a phone a panel fills the width and rises from the bottom edge, within reach of the thumb */
+@media (max-width: 600px) {
+  /* --keyboard is the height the on-screen keyboard covers, measured by the panel itself */
+  .sheet { left: 0; right: 0; top: auto; bottom: var(--keyboard, 0px); transform: none; width: auto; max-height: calc(92dvh - var(--keyboard, 0px)); border-width: 1px 0 0; animation: rise .26s var(--ease-out); }
+  .sheet-title { padding: 20px 20px 2px; font-size: 27px; }
+  .sheet-body { padding: 12px 20px 18px; }
+  .sheet-foot { padding: 12px 20px max(12px, env(safe-area-inset-bottom)); }
+  .sheet-foot .chip { flex: 1; text-align: center; }
+  /* the main action of an album gets a row of its own */
+  .album-tools .chip { flex: 1; text-align: center; }
+  .album-tools .chip:first-child { flex: 1 1 100%; }
+  .signin { padding: 20px; }
+  .signin .row .chip { flex: 1; text-align: center; }
+  .crop { width: min(100%, 300px, 34dvh); }
+}
+
+/* phones: a little tighter, so the name, the pages and the light/dark button share one line */
+@media (max-width: 400px) {
+  .top nav { gap: 14px; }
+  .top .side { gap: 10px; }
+}
+
+/* the narrowest phones: the name and the light/dark button share the first line, the pages take the second */
+@media (max-width: 350px) {
+  .top { flex-wrap: wrap; align-items: center; row-gap: 14px; }
+  .top .side { display: contents; }
+  .top .theme-toggle { order: 1; margin-left: auto; }
+  .top nav { order: 2; flex: 0 0 100%; gap: 22px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .chip.solid { transition: none; }
+  .lightbox, .sheet, .select-bar { animation: none; }
+  .spin { animation-duration: 2.4s; }
+}
+
+/* ---------- print (CV page) ---------- */
+@media print {
+  :root, :root[data-theme] { color-scheme: light; --page: #fff; --ink: #000; --ink-2: #222; --ink-3: #444; --rule: #bbb; }
+  .top, .bottom, .no-print, .theme-toggle, .portrait-tools, .admin-bar, .album-tools, .select-bar, .signin, .gallery .pick { display: none !important; }
+  body { font-size: 10.5pt; }
+  .head { padding-top: 0; }
+  .head h1 { font-size: 34pt; }
+  .part { padding-top: 16pt; break-inside: avoid-page; }
+  .part h2 { font-size: 18pt; }
+  .split { grid-template-columns: 1fr; gap: 6pt; }
+  .entries li { break-inside: avoid; padding: 5pt 0; }
+  a { text-decoration: none; }
+}
