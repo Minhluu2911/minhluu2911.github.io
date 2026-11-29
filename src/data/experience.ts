@@ -23,7 +23,7 @@ export const experience = [
   {
     org: "Zalo",
     role: "iOS Developer Intern, Tech Fresher Program",
-    dates: "Apr 2022 – Aug 2022",
+    dates: "Apr 2022 – Sep 2022",
     location: "Ho Chi Minh City, Vietnam",
   },
 ];
