@@ -15,7 +15,7 @@ export const experience = [
     location: "California, USA",
   },
   {
-    org: "Qualcomm AI Research (formerly VinAI Research)",
+    org: "Qualcomm AI Research (previously VinAI Research)",
     role: "AI Research Resident & Applied AI Engineer",
     dates: "Feb 2023 – Apr 2025",
     location: "Ho Chi Minh City, Vietnam",
@@ -36,7 +36,7 @@ export const education = [
   },
   {
     org: "Ho Chi Minh City University of Technology",
-    role: "B.Eng. in Computer Science",
+    role: "B.S. in Computer Science",
     dates: "2019 – 2023",
   },
 ];

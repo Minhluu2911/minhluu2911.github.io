@@ -5,7 +5,7 @@ export const site = {
   email: "hoangminh291101@gmail.com",
   url: "https://minhluu2911.github.io",
   description:
-    "Minh Luu is an M.S. student in Computer Science at the University of Illinois Urbana-Champaign, interested in 3D vision, generative models, and computer graphics.",
+    "Minh Luu is an M.S. student in Computer Science at the University of Illinois Urbana-Champaign, interested in world models, generative models, 3D vision, and embodied AI.",
   scholar: "https://scholar.google.com/citations?user=Q7C_mlIAAAAJ",
   github: "https://github.com/Minhluu2911",
   x: "https://x.com/minhluu291101",

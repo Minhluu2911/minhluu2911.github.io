@@ -54,9 +54,9 @@ export default function Home() {
               <p>
                 Hi, I&rsquo;m currently a Master student in Computer Science (MS CS) at{" "}
                 <a href="https://siebelschool.illinois.edu/admissions/graduate" target="_blank" rel="noopener">
-                  University of Illinois at Urbana-Champaign (UIUC)
-                </a>{" "}
-                in Fall 2025. Previously, I was an AI Research Resident at{" "}
+                  University of Illinois Urbana-Champaign (UIUC)
+                </a>
+                . Previously, I was an AI Research Resident at{" "}
                 <a href="https://www.vinai.io/" target="_blank" rel="noopener">
                   VinAI Research (acquired by Qualcomm)
                 </a>
@@ -70,11 +70,11 @@ export default function Home() {
                 </a>
                 . I earned my B.S. in Computer Science from{" "}
                 <a href="https://hcmut.edu.vn/" target="_blank" rel="noopener">
-                  Ho Chi Minh University of Technology
+                  Ho Chi Minh City University of Technology
                 </a>{" "}
                 in 2023.
               </p>
-              <p>I&rsquo;m interested in 3D vision, generative models, and computer graphics.</p>
+              <p>I&rsquo;m interested in world models, generative models, 3D vision, and embodied AI.</p>
             </div>
 
             <p className="contact">

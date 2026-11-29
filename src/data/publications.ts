@@ -10,6 +10,8 @@ export const people = {
   khoi: { name: "Khoi Nguyen", website: "https://www.khoinguyen.org/" },
   son: { name: "Binh-Son Hua", website: "https://sonhua.github.io/" },
   phuc: { name: "Phuc Nguyen", website: "https://phucnda.github.io/" },
+  // the same person, as the name is printed on OE-3DIS
+  phucDA: { name: "Phuc D. A. Nguyen", website: "https://phucnda.github.io/" },
   anh: { name: "Anh Tran", website: "https://scholar.google.com/citations?user=FYZ5ODQAAAAJ&hl=en" },
   cuong: { name: "Cuong Pham", website: "https://sites.google.com/view/cuongpham/home" },
   quangBinh: { name: "Quang-Binh Nguyen", website: "https://nqbinhcs.github.io/" },
@@ -82,7 +84,7 @@ export const publications: Publication[] = [
     image: { src: "opt/oe3dis.jpg", width: 900, height: 530 },
     authors: [
       { id: "minh", equal: true },
-      { id: "phuc", equal: true },
+      { id: "phucDA", equal: true },
       { id: "anh" },
       { id: "cuong" },
       { id: "khoi" },

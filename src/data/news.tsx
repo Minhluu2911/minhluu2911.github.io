@@ -81,7 +81,7 @@ export const news: { date: string; text: ReactNode }[] = [
     date: "Nov 2023",
     text: (
       <>
-        I earned my B.Eng. in Computer Science from{" "}
+        I earned my B.S. in Computer Science from{" "}
         <a href="https://hcmut.edu.vn/en" target="_blank" rel="noopener">
           HCMUT
         </a>
