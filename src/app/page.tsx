@@ -56,7 +56,11 @@ export default function Home() {
                 <a href="https://siebelschool.illinois.edu/admissions/graduate" target="_blank" rel="noopener">
                   University of Illinois Urbana-Champaign (UIUC)
                 </a>
-                . Previously, I was an AI Research Resident at{" "}
+                , working on video world models and generative models. In Summer 2026, I was a Research Intern at{" "}
+                <a href="https://www.apple.com/" target="_blank" rel="noopener">
+                  Apple
+                </a>
+                , working on 3D building reconstruction for Apple Maps. Previously, I was an AI Research Resident at{" "}
                 <a href="https://www.vinai.io/" target="_blank" rel="noopener">
                   VinAI Research (acquired by Qualcomm)
                 </a>
