@@ -52,7 +52,7 @@ export default function Home() {
 
             <div className="bio">
               <p>
-                Hi, I&rsquo;m currently a Master student in Computer Science (MS CS) at{" "}
+                Hi, I&rsquo;m currently a Master&rsquo;s student in Computer Science (MS CS) at the{" "}
                 <a href="https://siebelschool.illinois.edu/admissions/graduate" target="_blank" rel="noopener">
                   University of Illinois Urbana-Champaign (UIUC)
                 </a>

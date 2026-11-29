@@ -15,7 +15,7 @@ export const people = {
   anh: { name: "Anh Tran", website: "https://scholar.google.com/citations?user=FYZ5ODQAAAAJ&hl=en" },
   cuong: { name: "Cuong Pham", website: "https://sites.google.com/view/cuongpham/home" },
   quangBinh: { name: "Quang-Binh Nguyen", website: "https://nqbinhcs.github.io/" },
-  quang: { name: "Quang Nguyen", website: "https://quang-ngh.github.io/" },
+  quang: { name: "Quang Nguyen" },
 } satisfies Record<string, Person>;
 
 export type PersonId = keyof typeof people;
@@ -52,7 +52,7 @@ export const publications: Publication[] = [
     venue: "ICCV 2025",
     venueType: "conference",
     description: "A content-style personalization method for visual autoregressive models.",
-    projectPage: "https://qualcomm-ai-research.github.io/CSD-VAR/",
+    projectPage: "https://nqbinhcs.github.io/csd-var-page/",
     arxiv: "2507.13984",
     image: { src: "opt/csdvar-poster.jpg", width: 800, height: 293, fit: "cover" },
     animation: "demo_csdvar.gif",
