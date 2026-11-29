@@ -11,7 +11,7 @@ export const experience = [
   {
     org: "Apple",
     role: "Research Intern",
-    dates: "Jun 2026 – Aug 2026",
+    dates: "Jun 2026 – Sep 2026",
     location: "California, USA",
   },
   {
