@@ -204,7 +204,9 @@ figcaption { margin-top: 10px; font-size: 13px; color: var(--ink-3); text-align:
 /* the 3D portrait: a still photo first, replaced by the point cloud once it is ready */
 .cloud { position: relative; aspect-ratio: 2 / 3; width: 100%; max-width: 430px; margin: 0 auto; touch-action: pan-y; }
 .cloud img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .5s ease-out; }
-.cloud canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* The 3D view is drawn on a surface a little larger than the frame, so the picture is not cut off when
+   it turns (its place and size are set by the script). It lets clicks and touches through to the frame. */
+.cloud canvas { position: absolute; max-width: none; pointer-events: none; }
 .cloud[data-ready="true"] img { opacity: 0; }
 
 /* ---------- sections ---------- */
