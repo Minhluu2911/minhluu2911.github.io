@@ -7,7 +7,7 @@
 // Worker, which holds the secret, makes the trade.
 //
 // It answers one request:  POST /token  { code, redirect_uri, code_verifier }
-//   → 200 { token, login }   if GitHub accepts the code and the person is the site's owner
+//   → 200 { token, login, expires_in? }   if GitHub accepts the code and the person is the site's owner
 //   → 403 { error }          for anyone else (their new token is revoked at once)
 //
 // It stores nothing. Settings (see wrangler.jsonc and README.md in this folder):
@@ -101,7 +101,8 @@ export async function handle(request, env) {
     return reply(403, { error: "not_the_owner" }, cors);
   }
 
-  return reply(200, { token: grant.access_token, login }, cors);
+  // expires_in is there when the GitHub App's sign-ins run out (8 hours unless that is turned off in the app's settings)
+  return reply(200, { token: grant.access_token, login, ...(grant.expires_in ? { expires_in: grant.expires_in } : {}) }, cors);
 }
 
 const worker = {

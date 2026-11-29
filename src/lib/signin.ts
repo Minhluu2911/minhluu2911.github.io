@@ -13,6 +13,17 @@
 import { site } from "@/data/site";
 
 const PENDING = "owner-signin";
+const SHORT = "owner-signin-hours";
+
+/** How many hours the sign-in just made will last, if it is one that runs out. Null otherwise. */
+export function signInHours(): number | null {
+  try {
+    const hours = Number(window.sessionStorage.getItem(SHORT));
+    return hours > 0 ? hours : null;
+  } catch {
+    return null;
+  }
+}
 const practiceGitHub = process.env.NEXT_PUBLIC_GITHUB_API; // set by `npm run dev:admin`
 const practiceWorker = process.env.NEXT_PUBLIC_SIGNIN;
 const onThisMachine = (port: string) => `${window.location.protocol}//${window.location.hostname}${port}`;
@@ -89,8 +100,17 @@ export async function finish(code: string, state: string): Promise<string> {
   } catch {
     throw new Error("Could not reach the sign-in service. Check the connection and try again.");
   }
-  const answer = (await response.json().catch(() => ({}))) as { token?: string; error?: string };
-  if (response.ok && answer.token) return answer.token;
+  const answer = (await response.json().catch(() => ({}))) as { token?: string; error?: string; expires_in?: number };
+  if (response.ok && answer.token) {
+    // GitHub Apps hand out sign-ins that last 8 hours unless that is turned off in the app's settings. Remember to say so once.
+    try {
+      if (answer.expires_in) window.sessionStorage.setItem(SHORT, String(Math.round(answer.expires_in / 3600)));
+      else window.sessionStorage.removeItem(SHORT);
+    } catch {
+      // storage is blocked: the note is skipped
+    }
+    return answer.token;
+  }
   if (answer.error === "not_the_owner") throw new Error("Only the owner of this site can sign in here.");
   if (answer.error === "github_refused") throw new Error("GitHub did not complete the sign-in. Please try again.");
   throw new Error(`The sign-in service answered with an error (${response.status}${answer.error ? `: ${answer.error}` : ""}).`);

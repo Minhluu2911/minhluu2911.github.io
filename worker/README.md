@@ -5,7 +5,22 @@ The owner tools of the site (photos on the Travel page, the portrait on the home
 - a **GitHub App**, which is what GitHub shows on its approval page and what limits the sign-in to this one repository;
 - this **Worker**, a few lines of code running on Cloudflare's free plan. After you approve on GitHub, GitHub hands the page a one-time code. Trading that code for access needs the app's client secret, and a secret cannot live in a public web page, so the Worker holds it and makes the trade. It lets only the owner through and stores nothing.
 
-About 15 minutes. You need the site to be published at `https://minhluu2911.github.io` and a free Cloudflare account.
+You need the site to be published at `https://minhluu2911.github.io` and a free Cloudflare account.
+
+## The quick way
+
+In a terminal, in the site's folder:
+
+```
+cd worker && npx wrangler login && cd ..    # once: opens the browser, approve (you can create the Cloudflare account there)
+node worker/setup.mjs                        # then open http://localhost:4599 on this computer
+```
+
+The page that opens has one button. It leads to GitHub with everything filled in; you press GitHub's green "Create GitHub App" button. The script then does the rest: it takes the new app's Client ID and client secret from GitHub, puts the Worker on Cloudflare, stores the secret there (it is never shown and never written to a file), and fills in `src/data/site.ts`. The last page lists the two things only you can do on GitHub: install the app on the site's repository, and, if you want to stay signed in, turn off the 8-hour limit.
+
+Then commit and push `src/data/site.ts` and `worker/wrangler.jsonc`.
+
+The rest of this page is the same setup done by hand, for reference.
 
 ## 1. Create the GitHub App
 

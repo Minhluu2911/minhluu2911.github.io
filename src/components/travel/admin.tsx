@@ -17,6 +17,7 @@ import { site } from "@/data/site";
 import { createGitHub, GitHubError, practice } from "@/lib/github";
 import { readToken, signInAgain, signOut, subscribe } from "@/lib/owner";
 import { prepare, type Prepared } from "@/lib/photo";
+import { signInHours } from "@/lib/signin";
 import { albumTitle, DATA_FILE, folderName, largePath, thumbPath, type Album, type Photo } from "@/lib/travel";
 
 /** Photos per post. GitHub slows down clients that send much more than this in a minute. */
@@ -156,6 +157,7 @@ function Manager({ token, initial }: { token: string; initial: Album[] }) {
   const sent = useRef(new WeakMap<Blob, string>()); // uploads that already reached GitHub
   const saving = progress !== null;
   const locked = saving || head === null;
+  const [hours] = useState(signInHours); // set if this sign-in is one that runs out
 
   // Read the album list as it is on GitHub now. The copy built into the page can be minutes old.
   useEffect(() => {
@@ -466,6 +468,13 @@ function Manager({ token, initial }: { token: string; initial: Album[] }) {
             </div>
           </div>
         </div>
+
+        {hours && (
+          <p className="frame hint admin-note">
+            This sign-in lasts {hours} hours. To stay signed in, open the GitHub App&rsquo;s settings on GitHub, choose &ldquo;Optional features&rdquo;, and opt out of
+            &ldquo;User-to-server token expiration&rdquo;.
+          </p>
+        )}
 
         <AlbumList albums={albums} />
 
