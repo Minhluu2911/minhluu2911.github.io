@@ -104,7 +104,7 @@ The depth model (Depth Anything V2 Small, about 100 MB, kept in `.cache/`) runs 
 | `public/images/portrait/<id>-still.jpg`, `-color.jpg`, `-og.jpg` | the portrait, the colours of the 3D view, the picture used when the site is shared |
 | `public/images/portrait/<id>-depth.png` | the depth map. In the repository for the first photo; for later ones it is made when the site is built |
 | `src/components/owner/`, `src/components/travel/`, `src/lib/` | the tools, the GitHub client, the sign-in, and the photo shrinking |
-| `worker/` | the sign-in service (a Cloudflare Worker) and its setup guide |
+| `worker/` | the sign-in service (runs on Vercel) and its setup guide |
 
 ## The design
 

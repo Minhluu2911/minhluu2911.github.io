@@ -1,16 +1,17 @@
-// The one piece of this site that does not run on GitHub Pages: a tiny Cloudflare Worker that
-// finishes "Sign in with GitHub" for the owner tools (photos on the Travel page, the portrait).
+// The one piece of this site that does not run on GitHub Pages: a tiny service that finishes
+// "Sign in with GitHub" for the owner tools (photos on the Travel page, the portrait). It runs on
+// Vercel (through api/token.js) or as a Cloudflare Worker (through the default export below).
 //
 // Why it exists: after the owner approves the sign-in on github.com, GitHub hands the page a
 // one-time code. Trading that code for an access token needs the GitHub App's client secret,
 // and a secret cannot live in a public web page. So the page sends the code here, and this
-// Worker, which holds the secret, makes the trade.
+// service, which holds the secret, makes the trade.
 //
 // It answers one request:  POST /token  { code, redirect_uri, code_verifier }
 //   → 200 { token, login, expires_in? }   if GitHub accepts the code and the person is the site's owner
 //   → 403 { error }          for anyone else (their new token is revoked at once)
 //
-// It stores nothing. Settings (see wrangler.jsonc and README.md in this folder):
+// It stores nothing. Settings (see README.md in this folder):
 //   OWNER                 the GitHub user who may sign in
 //   ALLOWED_ORIGINS       the site's address(es), comma-separated; other sites are refused
 //   GITHUB_CLIENT_ID      the GitHub App's client ID
@@ -44,7 +45,7 @@ export async function handle(request, env) {
       headers: { ...cors, "Access-Control-Allow-Methods": "POST", "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Max-Age": "86400" },
     });
   }
-  if (request.method !== "POST" || new URL(request.url).pathname !== "/token") return reply(404, { error: "not_found" }, cors);
+  if (request.method !== "POST" || !/\/token$/.test(new URL(request.url).pathname)) return reply(404, { error: "not_found" }, cors);
   if (!known) return reply(403, { error: "origin_not_allowed" });
 
   let input;
