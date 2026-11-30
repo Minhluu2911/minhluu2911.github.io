@@ -87,7 +87,18 @@ export default function Home() {
                 in 2023.
               </p>
               <p>I&rsquo;m interested in world models, generative models, 3D vision, and embodied AI.</p>
-              <p>Outside of research, I enjoy going to the gym, playing badminton, running, and traveling.</p>
+              <p>
+                Outside of research, I enjoy going to the gym, playing badminton, running, and traveling. I&rsquo;m
+                currently planning to run my first half marathon at the{" "}
+                <a
+                  href="https://raceroster.com/events/2027/129866/christie-clinic-illinois-race-weekend-2027"
+                  target="_blank"
+                  rel="noopener"
+                >
+                  Christie Clinic Illinois Race Weekend 2027
+                </a>
+                , aiming for a sub-2 finish.
+              </p>
             </div>
 
             <p className="contact">
