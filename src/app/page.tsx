@@ -87,6 +87,7 @@ export default function Home() {
                 in 2023.
               </p>
               <p>I&rsquo;m interested in world models, generative models, 3D vision, and embodied AI.</p>
+              <p>Outside of research, I enjoy going to the gym, playing badminton, running, and traveling.</p>
             </div>
 
             <p className="contact">
