@@ -196,6 +196,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-o
 .intro { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 56px; align-items: center; padding-top: 36px; padding-bottom: 40px; }
 .intro .role { margin-bottom: 22px; }
 .bio p { max-width: 56ch; }
+/* names and places in the bio are links: set them in the weight the News list uses for its links, so they stand out from the sentence */
+.bio a { font-weight: 650; }
 .bio p + p { margin-top: 10px; }
 .contact { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 26px; font-weight: 550; }
 

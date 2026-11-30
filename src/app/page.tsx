@@ -60,7 +60,15 @@ export default function Home() {
                 <a href="https://www.apple.com/" target="_blank" rel="noopener">
                   Apple
                 </a>
-                , working on 3D building reconstruction for Apple Maps. Previously, I was an AI Research Resident at{" "}
+                , working on 3D building reconstruction for Apple Maps mentored by{" "}
+                <a href="https://martin-danelljan.github.io" target="_blank" rel="noopener">
+                  Dr. Martin Danelljan
+                </a>{" "}
+                and{" "}
+                <a href="https://feedforward.github.io" target="_blank" rel="noopener">
+                  Krishna Uppala
+                </a>
+                . Previously, I was an AI Research Resident at{" "}
                 <a href="https://www.vinai.io/" target="_blank" rel="noopener">
                   VinAI Research (acquired by Qualcomm)
                 </a>
