@@ -61,24 +61,24 @@ export default function Home() {
                   Apple
                 </a>
                 , working on 3D building reconstruction for Apple Maps mentored by{" "}
-                <a href="https://martin-danelljan.github.io" target="_blank" rel="noopener">
-                  Dr. Martin Danelljan
-                </a>{" "}
-                and{" "}
                 <a href="https://feedforward.github.io" target="_blank" rel="noopener">
                   Krishna Uppala
+                </a>{" "}
+                and{" "}
+                <a href="https://martin-danelljan.github.io" target="_blank" rel="noopener">
+                  Dr. Martin Danelljan
                 </a>
                 . Previously, I was an AI Research Resident at{" "}
                 <a href="https://www.vinai.io/" target="_blank" rel="noopener">
                   VinAI Research (acquired by Qualcomm)
                 </a>
                 , working on 3D generative models and 3D scene understanding mentored by{" "}
-                <a href="https://www.khoinguyen.org/" target="_blank" rel="noopener">
-                  Dr. Khoi Nguyen
-                </a>{" "}
-                and{" "}
                 <a href="https://sonhua.github.io/" target="_blank" rel="noopener">
                   Prof. Binh-Son Hua
+                </a>{" "}
+                and{" "}
+                <a href="https://www.khoinguyen.org/" target="_blank" rel="noopener">
+                  Dr. Khoi Nguyen
                 </a>
                 . I earned my B.S. in Computer Science from{" "}
                 <a href="https://hcmut.edu.vn/" target="_blank" rel="noopener">
